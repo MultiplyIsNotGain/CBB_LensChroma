@@ -16,7 +16,7 @@ Blur {
 set LCsoft [stack 0]
 Group {
  inputs 1
- name KNOWN_answer
+ name Reference
  xpos 0
  ypos 150
  addUserKnob {20 chroma_tab l LensChroma}
@@ -254,7 +254,7 @@ end_group
 push $LCsoft
 Group {
  inputs 2
- name PRESS_ANALYSE
+ name LensChroma_match
  xpos 150
  ypos 220
  addUserKnob {20 chroma_tab l LensChroma}
