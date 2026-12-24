@@ -1,0 +1,3 @@
+import LensChroma
+
+LensChroma.install()

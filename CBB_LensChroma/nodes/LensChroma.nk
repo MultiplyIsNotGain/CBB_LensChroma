@@ -1,0 +1,236 @@
+add_layer {chroma_alpha chroma_alpha.red chroma_alpha.green chroma_alpha.blue}
+Group {
+ name CBB_LensChroma1
+ xpos 0
+ ypos 0
+ addUserKnob {20 chroma_tab l LensChroma}
+ addUserKnob {26 h_match l "Match plate"}
+ addUserKnob {3 solve_first l "frames" t "First plate frame to look at."}
+ solve_first {{root.first_frame}}
+ addUserKnob {3 solve_last l "to" t "Last plate frame. Stay inside one zoom and focus." -STARTLINE}
+ solve_last {{root.last_frame}}
+ addUserKnob {3 solve_count l "use" t "How many frames to read, spread over the range. 1 to 12." -STARTLINE}
+ solve_count 5
+ addUserKnob {22 analyse l "Analyse plate" t "Measure the plate input and fill in the knobs." T "import LensChroma\nLensChroma.analyse(nuke.thisNode())" +STARTLINE}
+ addUserKnob {22 resolved l "Back to solved" t "Return to the measured match. Keeps your strength and softness, and re-works width to suit them." T "import LensChroma\nLensChroma.back_to_solved(nuke.thisNode())" -STARTLINE}
+ addUserKnob {26 solve_info l result T "Not analysed"}
+ addUserKnob {1 solve_data l "solve data" +INVISIBLE}
+ addUserKnob {26 h_colour l "Fringe"}
+ addUserKnob {18 color_a l "A: left / outer" t "Colour of this fringe. Hue and saturation only: for brighter or fainter, use strength."}
+ color_a {1 0 0.6}
+ addUserKnob {18 color_b l "B: right / inner" t "Colour of this fringe. Hue and saturation only: for brighter or fainter, use strength."}
+ color_b {0 1 0.3}
+ addUserKnob {22 p_magenta_green l "Mag/Grn" t "Set both colours." T "n = nuke.thisNode()\nn\['color_a'\].setValue(\[1, 0, 0.6\])\nn\['color_b'\].setValue(\[0, 1, 0.3\])\nn\['lens_detail'\].setValue(0)" +STARTLINE}
+ addUserKnob {22 p_red_cyan l "Red/Cyan" t "Set both colours." T "n = nuke.thisNode()\nn\['color_a'\].setValue(\[1, 0.05, 0\])\nn\['color_b'\].setValue(\[0, 0.8, 1\])\nn\['lens_detail'\].setValue(0)" -STARTLINE}
+ addUserKnob {22 p_orange_blue l "Org/Blue" t "Set both colours." T "n = nuke.thisNode()\nn\['color_a'\].setValue(\[1, 0.4, 0\])\nn\['color_b'\].setValue(\[0, 0.25, 1\])\nn\['lens_detail'\].setValue(0)" -STARTLINE}
+ addUserKnob {22 p_purple_both l "Purple" t "Set both colours." T "n = nuke.thisNode()\nn\['color_a'\].setValue(\[0.55, 0, 1\])\nn\['color_b'\].setValue(\[0.55, 0, 1\])\nn\['lens_detail'\].setValue(0)" -STARTLINE}
+ addUserKnob {22 swap l "Swap" t "Swap A and B." T "n = nuke.thisNode()\na = n\['color_a'\].value()\nb = n\['color_b'\].value()\nn\['color_a'\].setValue(b)\nn\['color_b'\].setValue(a)\nn\['lens_detail'\].setValue(0)" -STARTLINE}
+ addUserKnob {7 amount l "width (px)" t "How far the fringes reach at the corner of frame, in full-res pixels. Negative swaps the sides." R -50 50}
+ amount 8
+ addUserKnob {7 density l "strength" t "How strong the fringe colour is. Changes colour, not width." R 0 1}
+ density 0.8
+ addUserKnob {7 core l "softness" t "Low: two clean bands of colour. High: they melt into each other." R 0.02 1}
+ core 0.5
+ addUserKnob {26 h_lens l "Lens"}
+ addUserKnob {7 falloff l "edge falloff" t "0: same all over the frame. 1: grows steadily from the centre. 3 or more: only near the edges." R 0 5}
+ falloff 2
+ addUserKnob {7 directional l "lens > left/right" t "0: like a real lens, fringes point out from the centre. 1: A is always on the left and B always on the right." R 0 1}
+ directional 0
+ addUserKnob {7 rotation l "angle" t "Turns left/right to any diagonal. Does nothing while \"lens > left/right\" and \"squash to angle\" are both 0." R -180 180}
+ rotation 0
+ addUserKnob {4 view l view M {result "fringe only" "falloff map"}}
+ addUserKnob {26 version l "" +STARTLINE T "CBB LensChroma v4.0"}
+ addUserKnob {20 fine_tab l "Fine tune"}
+ addUserKnob {26 fine_note l "" +STARTLINE T "Safe to ignore. The defaults suit most shots."}
+ addUserKnob {22 fine_reset l "Reset this tab" t "Put everything on this tab back to default. If you analysed a plate, press Back to solved afterwards." T "n = nuke.thisNode()\nfor k, v in \{'tail': 0.4, 'reach_a': 1, 'reach_b': 1, 'clean_centre': 0, 'centre_x': 0, 'centre_y': 0, 'axis_bias': 0, 'squeeze': 1, 'glass': 0, 'correction': 0, 'lens_detail': 1, 'samples': 33, 'mix': 1\}.items():\n    n\[k\].setValue(v)" +STARTLINE}
+ addUserKnob {26 h_detail l "Plate match"}
+ addUserKnob {7 lens_detail l "lens detail" t "Set by Analyse. Adds what two colours alone can't match, such as red and blue spreading at different rates. 0 is the plain fringe. Does nothing until you analyse a plate." R 0 1}
+ lens_detail 1
+ addUserKnob {26 h_shape l "Fringe shape"}
+ addUserKnob {7 tail l "tip fade" t "How gently the outer tip of each fringe fades away." R 0 1}
+ tail 0.4
+ addUserKnob {7 reach_a l "A length" t "Make side A longer or shorter than side B." R 0 2}
+ reach_a 1
+ addUserKnob {7 reach_b l "B length" t "Make side B longer or shorter than side A." R 0 2}
+ reach_b 1
+ addUserKnob {26 h_field l "Where it happens"}
+ addUserKnob {7 clean_centre l "clean centre" t "Size of a fringe-free area in the middle. Try edge falloff first." R 0 0.95}
+ clean_centre 0
+ addUserKnob {7 centre_x l "lens centre x" t "For cropped or repositioned plates. 0 is frame centre, 1 is the right edge." R -1 1}
+ centre_x 0
+ addUserKnob {7 centre_y l "lens centre y" t "For cropped or repositioned plates. 0 is frame centre, 1 is the top edge." R -1 1}
+ centre_y 0
+ addUserKnob {7 axis_bias l "squash to angle" t "Keeps the real-lens pattern but flattens it onto the angle." R 0 1}
+ axis_bias 0
+ addUserKnob {7 squeeze l "anamorphic squeeze" t "Set to 2 on a squeezed 2x plate, so the pattern is round on the real lens." R 0.5 2}
+ squeeze 1
+ addUserKnob {22 squeeze_from_input l "from pixel aspect" T "n = nuke.thisNode()\nn\['squeeze'\].setValue(n.pixelAspect())" -STARTLINE}
+ addUserKnob {26 h_glass l "Simulated glass"}
+ addUserKnob {7 glass l "use glass" t "Fades from your colours to a simulated real spectrum. At 1, the colours, strength, softness and tip fade do nothing." R 0 1}
+ glass 0
+ addUserKnob {7 correction l "lens quality" t "Only with use glass. 0: cheap lens, red against blue. 1: corrected lens, magenta against green." R 0 1}
+ correction 0
+ addUserKnob {26 h_out l "Technical"}
+ addUserKnob {3 samples l "samples" t "5 to 65. Raise it if long fringes show steps. Slower."}
+ samples 33
+ addUserKnob {7 mix l "mix" t "Blend with the original. For a fainter fringe, strength usually looks better." R 0 1}
+ mix 1
+ addUserKnob {7 detail_width l detail_width +INVISIBLE}
+ detail_width 0
+ addUserKnob {7 r1 l r1 +INVISIBLE}
+ r1 0
+ addUserKnob {7 r3 l r3 +INVISIBLE}
+ r3 0
+ addUserKnob {7 r5 l r5 +INVISIBLE}
+ r5 0
+ addUserKnob {7 b1 l b1 +INVISIBLE}
+ b1 0
+ addUserKnob {7 b3 l b3 +INVISIBLE}
+ b3 0
+ addUserKnob {7 b5 l b5 +INVISIBLE}
+ b5 0
+}
+ Input {
+  inputs 0
+  name plate
+  label "analysis only"
+  xpos 300
+  ypos 0
+  number 1
+ }
+ Input {
+  inputs 0
+  name element
+  xpos 0
+  ypos 0
+ }
+set LCimg [stack 0]
+ AdjBBox {
+  numpixels {{"ceil(abs(parent.amount) * max(1, parent.reach_a, parent.reach_b)) + 2"}}
+  name PadBBox
+  xpos 110
+  ypos 60
+ }
+set LCpad [stack 0]
+ Shuffle {
+  red alpha
+  green alpha
+  blue alpha
+  name AlphaToRGB
+  xpos 220
+  ypos 120
+ }
+ BlinkScript {
+  recompileCount 1
+  KernelDescription ""
+  kernelSource "// LensChroma - lateral chromatic aberration\n// Every pixel gathers N samples along a displacement vector. Each sample has an\n// RGB weight. Weights always sum to 1 per channel, so flat areas never shift colour.\nkernel LensChroma : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n\n  param:\n    float amount;\n    float a_r; float a_g; float a_b;\n    float b_r; float b_g; float b_b;\n    float density;\n    float core;\n    float tail;\n    float glass;\n    float correction;\n    float directional;\n    float rotation;\n    float axis_bias;\n    float reach_a;\n    float reach_b;\n    float centre_x;\n    float centre_y;\n    float falloff;\n    float clean_centre;\n    float squeeze;\n    float frame_w;\n    float frame_h;\n    int samples;\n    float mixer;\n    int view;\n    float detail;\n    float r1; float r3; float r5;\n    float b1; float b3; float b5;\n\n  local:\n    float wr\[65\];\n    float wg\[65\];\n    float wb\[65\];\n    float ts\[65\];\n    int n;\n    float cx;\n    float cy;\n    float radius;\n    float ax;\n    float ay;\n    float sq;\n\n  void define() \{\n    defineParam(amount, \"amount\", 8.0f, eParamProxyScale);\n    defineParam(a_r, \"a_r\", 1.0f);\n    defineParam(a_g, \"a_g\", 0.0f);\n    defineParam(a_b, \"a_b\", 0.6f);\n    defineParam(b_r, \"b_r\", 0.0f);\n    defineParam(b_g, \"b_g\", 1.0f);\n    defineParam(b_b, \"b_b\", 0.3f);\n    defineParam(density, \"density\", 0.8f);\n    defineParam(core, \"core\", 0.5f);\n    defineParam(tail, \"tail\", 0.4f);\n    defineParam(glass, \"glass\", 0.0f);\n    defineParam(correction, \"correction\", 0.0f);\n    defineParam(directional, \"directional\", 0.0f);\n    defineParam(rotation, \"rotation\", 0.0f);\n    defineParam(axis_bias, \"axis_bias\", 0.0f);\n    defineParam(reach_a, \"reach_a\", 1.0f);\n    defineParam(reach_b, \"reach_b\", 1.0f);\n    defineParam(centre_x, \"centre_x\", 0.0f);\n    defineParam(centre_y, \"centre_y\", 0.0f);\n    defineParam(falloff, \"falloff\", 2.0f);\n    defineParam(clean_centre, \"clean_centre\", 0.0f);\n    defineParam(squeeze, \"squeeze\", 1.0f);\n    defineParam(frame_w, \"frame_w\", 1920.0f);\n    defineParam(frame_h, \"frame_h\", 1080.0f);\n    defineParam(samples, \"samples\", 33);\n    defineParam(mixer, \"mixer\", 1.0f);\n    defineParam(view, \"view\", 0);\n    defineParam(detail, \"detail\", 0.0f, eParamProxyScale);\n    defineParam(r1, \"r1\", 0.0f);\n    defineParam(r3, \"r3\", 0.0f);\n    defineParam(r5, \"r5\", 0.0f);\n    defineParam(b1, \"b1\", 0.0f);\n    defineParam(b3, \"b3\", 0.0f);\n    defineParam(b5, \"b5\", 0.0f);\n  \}\n\n  float sat(float v) \{ return min(max(v, 0.0f), 1.0f); \}\n\n  float bell(float x, float mid, float width) \{\n    float d = (x - mid) / width;\n    return exp(-0.5f * d * d);\n  \}\n\n  // Lateral shift of one wavelength (nm). x is the Cauchy coordinate 1/lambda^2.\n  float disperse(float nm) \{\n    float um = nm * 0.001f;\n    float x = 1.0f / (um * um);\n    float simple = (x - 3.279f) / 2.0f;          // singlet: red one way, blue the other\n    float fold = (x - 3.706f) / 2.0f;            // achromat: 460nm and 610nm brought together,\n    float achromat = fold * fold * 2.0f;         // which leaves magenta against green\n    float c = sat(correction);\n    return simple * (1.0f - c) + achromat * c;\n  \}\n\n  void init() \{\n    n = min(max(samples, 5), 65);\n    if (n % 2 == 0) n = n - 1;                   // odd, so one sample sits exactly at zero\n\n    // ---- colour wheels ----\n    float ar = max(a_r, 0.0f); float ag = max(a_g, 0.0f); float ab = max(a_b, 0.0f);\n    float br = max(b_r, 0.0f); float bg = max(b_g, 0.0f); float bb = max(b_b, 0.0f);\n    float am = max(ar, max(ag, ab));\n    float bm = max(br, max(bg, bb));\n    if (am < 0.00001f) \{ ar = 1.0f; ag = 1.0f; ab = 1.0f; am = 1.0f; \}\n    if (bm < 0.00001f) \{ br = 1.0f; bg = 1.0f; bb = 1.0f; bm = 1.0f; \}\n    ar /= am; ag /= am; ab /= am;\n    br /= bm; bg /= bm; bb /= bm;\n\n    float c = max(core, 0.02f);\n    float sa = 0.0f; float sb = 0.0f; float sm = 0.0f;\n    for (int i = 0; i < n; i++) \{\n      float t = -1.0f + 2.0f * (float)i / (float)(n - 1);\n      float u = fabs(t);\n      float m = max(0.0f, 1.0f - u / c);\n      float e = 1.0f;\n      if (tail > 0.0f) \{ e = sat((1.0f - u) / tail); e = e * e * (3.0f - 2.0f * e); \}\n      float side = (1.0f - m) * e;\n      ts\[i\] = t;\n      wr\[i\] = m;                                 // temporary: core lobe\n      wg\[i\] = side;                              // temporary: fringe lobe\n      sm += m;\n      if (t < 0.0f) sa += side;\n      if (t > 0.0f) sb += side;\n    \}\n    // The strongest fringe that still leaves every channel summing to 1\n    float total = sa + sb + sm;\n    float needr = ar * sa + br * sb;\n    float needg = ag * sa + bg * sb;\n    float needb = ab * sa + bb * sb;\n    float need = max(needr, max(needg, needb));\n    float gain = 0.0f;\n    if (need > 0.00001f) gain = sat(density) * total / need;\n    // The core takes whatever colour is left over\n    float mr = (total - gain * needr) / sm;\n    float mg = (total - gain * needg) / sm;\n    float mb = (total - gain * needb) / sm;\n    float gm = sat(glass);\n    for (int i = 0; i < n; i++) \{\n      float m = wr\[i\];\n      float s = wg\[i\] * gain;\n      float r = m * mr; float g = m * mg; float b = m * mb;\n      if (ts\[i\] < 0.0f) \{ r += s * ar; g += s * ag; b += s * ab; \}\n      if (ts\[i\] > 0.0f) \{ r += s * br; g += s * bg; b += s * bb; \}\n      wr\[i\] = (1.0f - gm) * r / total;\n      wg\[i\] = (1.0f - gm) * g / total;\n      wb\[i\] = (1.0f - gm) * b / total;\n    \}\n\n    // ---- real glass: 256 wavelengths through a sensor, binned to the same samples ----\n    if (gm > 0.0f) \{\n      float sr = 0.0f; float sg = 0.0f; float sbl = 0.0f; float centroid = 0.0f; float lum = 0.0f;\n      for (int k = 0; k < 256; k++) \{\n        float nm = 420.0f + 260.0f * (float)k / 255.0f;\n        float r = bell(nm, 600.0f, 28.0f);\n        float g = bell(nm, 538.0f, 34.0f);\n        float b = bell(nm, 460.0f, 24.0f);\n        sr += r; sg += g; sbl += b;\n        float y = 0.2126f * r + 0.7152f * g + 0.0722f * b;\n        centroid += y * disperse(nm);\n        lum += y;\n      \}\n      centroid /= lum;                           // keeps the picture registered\n      float widest = 0.00001f;\n      for (int k = 0; k < 256; k++) \{\n        float nm = 420.0f + 260.0f * (float)k / 255.0f;\n        widest = max(widest, fabs(disperse(nm) - centroid));\n      \}\n      for (int k = 0; k < 256; k++) \{\n        float nm = 420.0f + 260.0f * (float)k / 255.0f;\n        float t = (disperse(nm) - centroid) / widest;\n        float f = (t * 0.5f + 0.5f) * (float)(n - 1);\n        int i0 = min(max((int)floor(f), 0), n - 2);\n        float hi = sat(f - (float)i0);\n        float lo = 1.0f - hi;\n        float r = gm * bell(nm, 600.0f, 28.0f) / sr;\n        float g = gm * bell(nm, 538.0f, 34.0f) / sg;\n        float b = gm * bell(nm, 460.0f, 24.0f) / sbl;\n        wr\[i0\] += r * lo; wr\[i0 + 1\] += r * hi;\n        wg\[i0\] += g * lo; wg\[i0 + 1\] += g * hi;\n        wb\[i0\] += b * lo; wb\[i0 + 1\] += b * hi;\n      \}\n    \}\n\n    // Per-side fringe length\n    for (int i = 0; i < n; i++) \{\n      if (ts\[i\] < 0.0f) ts\[i\] = ts\[i\] * reach_a;\n      else ts\[i\] = ts\[i\] * reach_b;\n    \}\n\n    // ---- geometry ----\n    sq = max(squeeze, 0.01f);\n    cx = frame_w * 0.5f * (1.0f + centre_x);\n    cy = frame_h * 0.5f * (1.0f + centre_y);\n    float hx = frame_w * 0.5f * sq;\n    float hy = frame_h * 0.5f;\n    radius = max(sqrt(hx * hx + hy * hy), 1.0f); // frame corner = 1\n    float a = rotation * 0.01745329252f;\n    ax = cos(a);\n    ay = sin(a);\n  \}\n\n  // Own bilinear: a zero offset returns the source pixel untouched\n  float4 fetch(float x, float y) \{\n    float fx = floor(x); float fy = floor(y);\n    int ix = (int)fx; int iy = (int)fy;\n    float u = x - fx; float v = y - fy;\n    float4 p = src(ix, iy) * ((1.0f - u) * (1.0f - v));\n    p += src(ix + 1, iy) * (u * (1.0f - v));\n    p += src(ix, iy + 1) * ((1.0f - u) * v);\n    p += src(ix + 1, iy + 1) * (u * v);\n    return p;\n  \}\n\n  void process(int2 pos) \{\n    // Lens space: x is desqueezed so the field is round on the real lens\n    float dx = ((float)pos.x + 0.5f - cx) * sq;\n    float dy = (float)pos.y + 0.5f - cy;\n    float dist = sqrt(dx * dx + dy * dy);\n    float r = dist / radius;\n    float cc = min(max(clean_centre, 0.0f), 0.95f);\n    float k = max(0.0f, (r - cc) / (1.0f - cc));\n    if (k > 0.0f) k = pow(k, max(falloff, 0.0f));\n\n    // Side A lands outward (lens) or to the left (directional)\n    float inv = 0.0f;\n    if (dist > 0.0001f) inv = 1.0f / dist;\n    float d = sat(directional);\n    float vx = -dx * inv * (1.0f - d) + ax * d;\n    float vy = -dy * inv * (1.0f - d) + ay * d;\n\n    // Axis bias: squash the part of the field perpendicular to the axis\n    float along = vx * ax + vy * ay;\n    float across = (-vx * ay + vy * ax) * (1.0f - sat(axis_bias));\n    vx = (along * ax - across * ay) * k * amount / sq;\n    vy = (along * ay + across * ax) * k * amount;\n\n    float4 orig = src(pos.x, pos.y);\n    float4 acc = float4(0.0f, 0.0f, 0.0f, 0.0f);\n    float px = (float)pos.x;\n    float py = (float)pos.y;\n\n    // Lens detail: red and blue each slide a little further along the radius, on their\n    // own curve, for whatever the simple two-colour fringe could not match\n    float er = 0.0f;\n    float eb = 0.0f;\n    if (detail != 0.0f) \{\n      float q = min(r, 1.1f);\n      float q2 = q * q;\n      er = detail * q * (r1 + q2 * (r3 + q2 * r5));\n      eb = detail * q * (b1 + q2 * (b3 + q2 * b5));\n    \}\n    if (fabs(er) + fabs(eb) < 0.001f) \{\n      for (int i = 0; i < n; i++) \{\n        float4 s = fetch(px - ts\[i\] * vx, py - ts\[i\] * vy);\n        acc.x += s.x * wr\[i\];\n        acc.y += s.y * wg\[i\];\n        acc.z += s.z * wb\[i\];\n        acc.w += s.w * (wr\[i\] + wg\[i\] + wb\[i\]) / 3.0f;\n      \}\n    \} else \{\n      float ux = dx * inv / sq;\n      float uy = dy * inv;\n      for (int i = 0; i < n; i++) \{\n        float sx = px - ts\[i\] * vx;\n        float sy = py - ts\[i\] * vy;\n        float4 s0 = fetch(sx - er * ux, sy - er * uy);\n        float4 s1 = fetch(sx, sy);\n        float4 s2 = fetch(sx - eb * ux, sy - eb * uy);\n        acc.x += s0.x * wr\[i\];\n        acc.y += s1.y * wg\[i\];\n        acc.z += s2.z * wb\[i\];\n        acc.w += (s0.w * wr\[i\] + s1.w * wg\[i\] + s2.w * wb\[i\]) / 3.0f;\n      \}\n    \}\n\n    float4 result = orig * (1.0f - mixer) + acc * mixer;\n    if (view == 1) \{\n      result.x = fabs(result.x - orig.x);\n      result.y = fabs(result.y - orig.y);\n      result.z = fabs(result.z - orig.z);\n    \}\n    if (view == 2) \{\n      result = float4(k, k, k, 1.0f);\n    \}\n    dst() = result;\n  \}\n\};\n"
+  rebuild ""
+  LensChroma_amount {{parent.amount}}
+  LensChroma_a_r {{parent.color_a.r}}
+  LensChroma_a_g {{parent.color_a.g}}
+  LensChroma_a_b {{parent.color_a.b}}
+  LensChroma_b_r {{parent.color_b.r}}
+  LensChroma_b_g {{parent.color_b.g}}
+  LensChroma_b_b {{parent.color_b.b}}
+  LensChroma_density {{parent.density}}
+  LensChroma_core {{parent.core}}
+  LensChroma_tail {{parent.tail}}
+  LensChroma_glass {{parent.glass}}
+  LensChroma_correction {{parent.correction}}
+  LensChroma_directional {{parent.directional}}
+  LensChroma_rotation {{parent.rotation}}
+  LensChroma_axis_bias {{parent.axis_bias}}
+  LensChroma_reach_a {{parent.reach_a}}
+  LensChroma_reach_b {{parent.reach_b}}
+  LensChroma_centre_x {{parent.centre_x}}
+  LensChroma_centre_y {{parent.centre_y}}
+  LensChroma_falloff {{parent.falloff}}
+  LensChroma_clean_centre {{parent.clean_centre}}
+  LensChroma_squeeze {{parent.squeeze}}
+  LensChroma_frame_w {{input.width}}
+  LensChroma_frame_h {{input.height}}
+  LensChroma_samples {{parent.samples}}
+  LensChroma_mixer {{parent.mix}}
+  LensChroma_detail {{"parent.detail_width ? parent.lens_detail * parent.amount / parent.detail_width : 0"}}
+  LensChroma_r1 {{parent.r1}}
+  LensChroma_r3 {{parent.r3}}
+  LensChroma_r5 {{parent.r5}}
+  LensChroma_b1 {{parent.b1}}
+  LensChroma_b3 {{parent.b3}}
+  LensChroma_b5 {{parent.b5}}
+  rebuild_finalise ""
+  name LensChroma_Alpha
+  xpos 220
+  ypos 180
+ }
+push $LCpad
+ BlinkScript {
+  recompileCount 1
+  KernelDescription ""
+  kernelSource "// LensChroma - lateral chromatic aberration\n// Every pixel gathers N samples along a displacement vector. Each sample has an\n// RGB weight. Weights always sum to 1 per channel, so flat areas never shift colour.\nkernel LensChroma : ImageComputationKernel<ePixelWise>\n\{\n  Image<eRead, eAccessRandom, eEdgeClamped> src;\n  Image<eWrite> dst;\n\n  param:\n    float amount;\n    float a_r; float a_g; float a_b;\n    float b_r; float b_g; float b_b;\n    float density;\n    float core;\n    float tail;\n    float glass;\n    float correction;\n    float directional;\n    float rotation;\n    float axis_bias;\n    float reach_a;\n    float reach_b;\n    float centre_x;\n    float centre_y;\n    float falloff;\n    float clean_centre;\n    float squeeze;\n    float frame_w;\n    float frame_h;\n    int samples;\n    float mixer;\n    int view;\n    float detail;\n    float r1; float r3; float r5;\n    float b1; float b3; float b5;\n\n  local:\n    float wr\[65\];\n    float wg\[65\];\n    float wb\[65\];\n    float ts\[65\];\n    int n;\n    float cx;\n    float cy;\n    float radius;\n    float ax;\n    float ay;\n    float sq;\n\n  void define() \{\n    defineParam(amount, \"amount\", 8.0f, eParamProxyScale);\n    defineParam(a_r, \"a_r\", 1.0f);\n    defineParam(a_g, \"a_g\", 0.0f);\n    defineParam(a_b, \"a_b\", 0.6f);\n    defineParam(b_r, \"b_r\", 0.0f);\n    defineParam(b_g, \"b_g\", 1.0f);\n    defineParam(b_b, \"b_b\", 0.3f);\n    defineParam(density, \"density\", 0.8f);\n    defineParam(core, \"core\", 0.5f);\n    defineParam(tail, \"tail\", 0.4f);\n    defineParam(glass, \"glass\", 0.0f);\n    defineParam(correction, \"correction\", 0.0f);\n    defineParam(directional, \"directional\", 0.0f);\n    defineParam(rotation, \"rotation\", 0.0f);\n    defineParam(axis_bias, \"axis_bias\", 0.0f);\n    defineParam(reach_a, \"reach_a\", 1.0f);\n    defineParam(reach_b, \"reach_b\", 1.0f);\n    defineParam(centre_x, \"centre_x\", 0.0f);\n    defineParam(centre_y, \"centre_y\", 0.0f);\n    defineParam(falloff, \"falloff\", 2.0f);\n    defineParam(clean_centre, \"clean_centre\", 0.0f);\n    defineParam(squeeze, \"squeeze\", 1.0f);\n    defineParam(frame_w, \"frame_w\", 1920.0f);\n    defineParam(frame_h, \"frame_h\", 1080.0f);\n    defineParam(samples, \"samples\", 33);\n    defineParam(mixer, \"mixer\", 1.0f);\n    defineParam(view, \"view\", 0);\n    defineParam(detail, \"detail\", 0.0f, eParamProxyScale);\n    defineParam(r1, \"r1\", 0.0f);\n    defineParam(r3, \"r3\", 0.0f);\n    defineParam(r5, \"r5\", 0.0f);\n    defineParam(b1, \"b1\", 0.0f);\n    defineParam(b3, \"b3\", 0.0f);\n    defineParam(b5, \"b5\", 0.0f);\n  \}\n\n  float sat(float v) \{ return min(max(v, 0.0f), 1.0f); \}\n\n  float bell(float x, float mid, float width) \{\n    float d = (x - mid) / width;\n    return exp(-0.5f * d * d);\n  \}\n\n  // Lateral shift of one wavelength (nm). x is the Cauchy coordinate 1/lambda^2.\n  float disperse(float nm) \{\n    float um = nm * 0.001f;\n    float x = 1.0f / (um * um);\n    float simple = (x - 3.279f) / 2.0f;          // singlet: red one way, blue the other\n    float fold = (x - 3.706f) / 2.0f;            // achromat: 460nm and 610nm brought together,\n    float achromat = fold * fold * 2.0f;         // which leaves magenta against green\n    float c = sat(correction);\n    return simple * (1.0f - c) + achromat * c;\n  \}\n\n  void init() \{\n    n = min(max(samples, 5), 65);\n    if (n % 2 == 0) n = n - 1;                   // odd, so one sample sits exactly at zero\n\n    // ---- colour wheels ----\n    float ar = max(a_r, 0.0f); float ag = max(a_g, 0.0f); float ab = max(a_b, 0.0f);\n    float br = max(b_r, 0.0f); float bg = max(b_g, 0.0f); float bb = max(b_b, 0.0f);\n    float am = max(ar, max(ag, ab));\n    float bm = max(br, max(bg, bb));\n    if (am < 0.00001f) \{ ar = 1.0f; ag = 1.0f; ab = 1.0f; am = 1.0f; \}\n    if (bm < 0.00001f) \{ br = 1.0f; bg = 1.0f; bb = 1.0f; bm = 1.0f; \}\n    ar /= am; ag /= am; ab /= am;\n    br /= bm; bg /= bm; bb /= bm;\n\n    float c = max(core, 0.02f);\n    float sa = 0.0f; float sb = 0.0f; float sm = 0.0f;\n    for (int i = 0; i < n; i++) \{\n      float t = -1.0f + 2.0f * (float)i / (float)(n - 1);\n      float u = fabs(t);\n      float m = max(0.0f, 1.0f - u / c);\n      float e = 1.0f;\n      if (tail > 0.0f) \{ e = sat((1.0f - u) / tail); e = e * e * (3.0f - 2.0f * e); \}\n      float side = (1.0f - m) * e;\n      ts\[i\] = t;\n      wr\[i\] = m;                                 // temporary: core lobe\n      wg\[i\] = side;                              // temporary: fringe lobe\n      sm += m;\n      if (t < 0.0f) sa += side;\n      if (t > 0.0f) sb += side;\n    \}\n    // The strongest fringe that still leaves every channel summing to 1\n    float total = sa + sb + sm;\n    float needr = ar * sa + br * sb;\n    float needg = ag * sa + bg * sb;\n    float needb = ab * sa + bb * sb;\n    float need = max(needr, max(needg, needb));\n    float gain = 0.0f;\n    if (need > 0.00001f) gain = sat(density) * total / need;\n    // The core takes whatever colour is left over\n    float mr = (total - gain * needr) / sm;\n    float mg = (total - gain * needg) / sm;\n    float mb = (total - gain * needb) / sm;\n    float gm = sat(glass);\n    for (int i = 0; i < n; i++) \{\n      float m = wr\[i\];\n      float s = wg\[i\] * gain;\n      float r = m * mr; float g = m * mg; float b = m * mb;\n      if (ts\[i\] < 0.0f) \{ r += s * ar; g += s * ag; b += s * ab; \}\n      if (ts\[i\] > 0.0f) \{ r += s * br; g += s * bg; b += s * bb; \}\n      wr\[i\] = (1.0f - gm) * r / total;\n      wg\[i\] = (1.0f - gm) * g / total;\n      wb\[i\] = (1.0f - gm) * b / total;\n    \}\n\n    // ---- real glass: 256 wavelengths through a sensor, binned to the same samples ----\n    if (gm > 0.0f) \{\n      float sr = 0.0f; float sg = 0.0f; float sbl = 0.0f; float centroid = 0.0f; float lum = 0.0f;\n      for (int k = 0; k < 256; k++) \{\n        float nm = 420.0f + 260.0f * (float)k / 255.0f;\n        float r = bell(nm, 600.0f, 28.0f);\n        float g = bell(nm, 538.0f, 34.0f);\n        float b = bell(nm, 460.0f, 24.0f);\n        sr += r; sg += g; sbl += b;\n        float y = 0.2126f * r + 0.7152f * g + 0.0722f * b;\n        centroid += y * disperse(nm);\n        lum += y;\n      \}\n      centroid /= lum;                           // keeps the picture registered\n      float widest = 0.00001f;\n      for (int k = 0; k < 256; k++) \{\n        float nm = 420.0f + 260.0f * (float)k / 255.0f;\n        widest = max(widest, fabs(disperse(nm) - centroid));\n      \}\n      for (int k = 0; k < 256; k++) \{\n        float nm = 420.0f + 260.0f * (float)k / 255.0f;\n        float t = (disperse(nm) - centroid) / widest;\n        float f = (t * 0.5f + 0.5f) * (float)(n - 1);\n        int i0 = min(max((int)floor(f), 0), n - 2);\n        float hi = sat(f - (float)i0);\n        float lo = 1.0f - hi;\n        float r = gm * bell(nm, 600.0f, 28.0f) / sr;\n        float g = gm * bell(nm, 538.0f, 34.0f) / sg;\n        float b = gm * bell(nm, 460.0f, 24.0f) / sbl;\n        wr\[i0\] += r * lo; wr\[i0 + 1\] += r * hi;\n        wg\[i0\] += g * lo; wg\[i0 + 1\] += g * hi;\n        wb\[i0\] += b * lo; wb\[i0 + 1\] += b * hi;\n      \}\n    \}\n\n    // Per-side fringe length\n    for (int i = 0; i < n; i++) \{\n      if (ts\[i\] < 0.0f) ts\[i\] = ts\[i\] * reach_a;\n      else ts\[i\] = ts\[i\] * reach_b;\n    \}\n\n    // ---- geometry ----\n    sq = max(squeeze, 0.01f);\n    cx = frame_w * 0.5f * (1.0f + centre_x);\n    cy = frame_h * 0.5f * (1.0f + centre_y);\n    float hx = frame_w * 0.5f * sq;\n    float hy = frame_h * 0.5f;\n    radius = max(sqrt(hx * hx + hy * hy), 1.0f); // frame corner = 1\n    float a = rotation * 0.01745329252f;\n    ax = cos(a);\n    ay = sin(a);\n  \}\n\n  // Own bilinear: a zero offset returns the source pixel untouched\n  float4 fetch(float x, float y) \{\n    float fx = floor(x); float fy = floor(y);\n    int ix = (int)fx; int iy = (int)fy;\n    float u = x - fx; float v = y - fy;\n    float4 p = src(ix, iy) * ((1.0f - u) * (1.0f - v));\n    p += src(ix + 1, iy) * (u * (1.0f - v));\n    p += src(ix, iy + 1) * ((1.0f - u) * v);\n    p += src(ix + 1, iy + 1) * (u * v);\n    return p;\n  \}\n\n  void process(int2 pos) \{\n    // Lens space: x is desqueezed so the field is round on the real lens\n    float dx = ((float)pos.x + 0.5f - cx) * sq;\n    float dy = (float)pos.y + 0.5f - cy;\n    float dist = sqrt(dx * dx + dy * dy);\n    float r = dist / radius;\n    float cc = min(max(clean_centre, 0.0f), 0.95f);\n    float k = max(0.0f, (r - cc) / (1.0f - cc));\n    if (k > 0.0f) k = pow(k, max(falloff, 0.0f));\n\n    // Side A lands outward (lens) or to the left (directional)\n    float inv = 0.0f;\n    if (dist > 0.0001f) inv = 1.0f / dist;\n    float d = sat(directional);\n    float vx = -dx * inv * (1.0f - d) + ax * d;\n    float vy = -dy * inv * (1.0f - d) + ay * d;\n\n    // Axis bias: squash the part of the field perpendicular to the axis\n    float along = vx * ax + vy * ay;\n    float across = (-vx * ay + vy * ax) * (1.0f - sat(axis_bias));\n    vx = (along * ax - across * ay) * k * amount / sq;\n    vy = (along * ay + across * ax) * k * amount;\n\n    float4 orig = src(pos.x, pos.y);\n    float4 acc = float4(0.0f, 0.0f, 0.0f, 0.0f);\n    float px = (float)pos.x;\n    float py = (float)pos.y;\n\n    // Lens detail: red and blue each slide a little further along the radius, on their\n    // own curve, for whatever the simple two-colour fringe could not match\n    float er = 0.0f;\n    float eb = 0.0f;\n    if (detail != 0.0f) \{\n      float q = min(r, 1.1f);\n      float q2 = q * q;\n      er = detail * q * (r1 + q2 * (r3 + q2 * r5));\n      eb = detail * q * (b1 + q2 * (b3 + q2 * b5));\n    \}\n    if (fabs(er) + fabs(eb) < 0.001f) \{\n      for (int i = 0; i < n; i++) \{\n        float4 s = fetch(px - ts\[i\] * vx, py - ts\[i\] * vy);\n        acc.x += s.x * wr\[i\];\n        acc.y += s.y * wg\[i\];\n        acc.z += s.z * wb\[i\];\n        acc.w += s.w * (wr\[i\] + wg\[i\] + wb\[i\]) / 3.0f;\n      \}\n    \} else \{\n      float ux = dx * inv / sq;\n      float uy = dy * inv;\n      for (int i = 0; i < n; i++) \{\n        float sx = px - ts\[i\] * vx;\n        float sy = py - ts\[i\] * vy;\n        float4 s0 = fetch(sx - er * ux, sy - er * uy);\n        float4 s1 = fetch(sx, sy);\n        float4 s2 = fetch(sx - eb * ux, sy - eb * uy);\n        acc.x += s0.x * wr\[i\];\n        acc.y += s1.y * wg\[i\];\n        acc.z += s2.z * wb\[i\];\n        acc.w += (s0.w * wr\[i\] + s1.w * wg\[i\] + s2.w * wb\[i\]) / 3.0f;\n      \}\n    \}\n\n    float4 result = orig * (1.0f - mixer) + acc * mixer;\n    if (view == 1) \{\n      result.x = fabs(result.x - orig.x);\n      result.y = fabs(result.y - orig.y);\n      result.z = fabs(result.z - orig.z);\n    \}\n    if (view == 2) \{\n      result = float4(k, k, k, 1.0f);\n    \}\n    dst() = result;\n  \}\n\};\n"
+  rebuild ""
+  LensChroma_amount {{parent.amount}}
+  LensChroma_a_r {{parent.color_a.r}}
+  LensChroma_a_g {{parent.color_a.g}}
+  LensChroma_a_b {{parent.color_a.b}}
+  LensChroma_b_r {{parent.color_b.r}}
+  LensChroma_b_g {{parent.color_b.g}}
+  LensChroma_b_b {{parent.color_b.b}}
+  LensChroma_density {{parent.density}}
+  LensChroma_core {{parent.core}}
+  LensChroma_tail {{parent.tail}}
+  LensChroma_glass {{parent.glass}}
+  LensChroma_correction {{parent.correction}}
+  LensChroma_directional {{parent.directional}}
+  LensChroma_rotation {{parent.rotation}}
+  LensChroma_axis_bias {{parent.axis_bias}}
+  LensChroma_reach_a {{parent.reach_a}}
+  LensChroma_reach_b {{parent.reach_b}}
+  LensChroma_centre_x {{parent.centre_x}}
+  LensChroma_centre_y {{parent.centre_y}}
+  LensChroma_falloff {{parent.falloff}}
+  LensChroma_clean_centre {{parent.clean_centre}}
+  LensChroma_squeeze {{parent.squeeze}}
+  LensChroma_frame_w {{input.width}}
+  LensChroma_frame_h {{input.height}}
+  LensChroma_samples {{parent.samples}}
+  LensChroma_mixer {{parent.mix}}
+  LensChroma_view {{parent.view}}
+  LensChroma_detail {{"parent.detail_width ? parent.lens_detail * parent.amount / parent.detail_width : 0"}}
+  LensChroma_r1 {{parent.r1}}
+  LensChroma_r3 {{parent.r3}}
+  LensChroma_r5 {{parent.r5}}
+  LensChroma_b1 {{parent.b1}}
+  LensChroma_b3 {{parent.b3}}
+  LensChroma_b5 {{parent.b5}}
+  rebuild_finalise ""
+  name LensChroma_Kernel
+  xpos 110
+  ypos 180
+ }
+push $LCimg
+ Merge2 {
+  inputs 2
+  operation copy
+  name KeepLayers
+  xpos 0
+  ypos 240
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 chroma_alpha.red
+  from1 rgba.green
+  to1 chroma_alpha.green
+  from2 rgba.blue
+  to2 chroma_alpha.blue
+  name StoreAlphas
+  xpos 0
+  ypos 300
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 360
+ }
+end_group

@@ -1,0 +1,61 @@
+add_layer {chroma_alpha chroma_alpha.red chroma_alpha.green chroma_alpha.blue}
+Group {
+ inputs 2
+ name CBB_LensChromaMerge1
+ addUserKnob {20 merge_tab l LensChromaMerge}
+ addUserKnob {26 info l "" +STARTLINE T "Over, with one alpha per colour channel. plate: B pipe, untouched. element: out of LensChroma."}
+}
+ Input {
+  inputs 0
+  name element
+  xpos 220
+  ypos 0
+  number 1
+ }
+set LCa [stack 0]
+ Shuffle {
+  in chroma_alpha
+  in2 alpha
+  alpha alpha2
+  name ChannelAlphas
+  xpos 110
+  ypos 60
+ }
+ Input {
+  inputs 0
+  name plate
+  xpos 0
+  ypos 0
+ }
+set LCb [stack 0]
+ Merge2 {
+  inputs 2
+  operation multiply
+  name Held
+  xpos 110
+  ypos 120
+ }
+push $LCb
+ Merge2 {
+  inputs 2
+  operation from
+  name HoldOut
+  xpos 0
+  ypos 180
+ }
+set LChole [stack 0]
+push $LCa
+push $LChole
+ Merge2 {
+  inputs 2
+  operation plus
+  name AddElement
+  xpos 0
+  ypos 240
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group
