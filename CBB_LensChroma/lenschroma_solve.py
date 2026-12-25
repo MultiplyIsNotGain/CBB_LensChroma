@@ -246,6 +246,7 @@ def _leftover(ev, cx, cy, w, h, v, squeeze=1.):
     Checked separately in rings and quadrants, so one bad corner cannot hide in an average."""
     ux, uy, rad = outward(cx, cy, w, h, v[6:8], squeeze)
     quad = (ux > 0) * 2 + (uy > 0)
+    spot = np.asarray(cy) * w + cx      # a still plate repeats its spots in every frame: count each once
     worst = (0., 0.)
     for i in (0, 1):
         xx, xy, yy, bx, by = ev[i]
@@ -255,7 +256,7 @@ def _leftover(ev, cx, cy, w, h, v, squeeze=1.):
         for lo, hi in ((.15, .4), (.4, .6), (.6, .8), (.8, 1.1)):
             for q in range(4):
                 m = ok & (rad >= lo) & (rad < hi) & (quad == q)
-                if m.sum() < 5:
+                if len(np.unique(spot[m])) < 5:
                     continue
                 left = abs(np.median(push[m] / info[m]))
                 size = max(abs(curve(v[3 * i:3 * i + 3], np.linspace(.2, 1, 9))).max(), 1e-6)
