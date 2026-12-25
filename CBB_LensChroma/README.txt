@@ -1,4 +1,4 @@
-CBB_LensChroma v4.0.1
+CBB_LensChroma v4.1
 CBB tools, by Mark Gordon
 
 Matches the chromatic aberration of the lens a plate was shot on, and applies
@@ -72,7 +72,18 @@ INPUTS
 
 GOOD TO KNOW
 
+  - Squeezed anamorphic plates: Analyse uses the plate's pixel aspect. If the
+    plate says square, it uses your project settings. The result says when
+    it has allowed for a squeeze.
   - numpy is included for Windows, Linux and Apple silicon Macs. Only
     Analyse and Back to solved use it. Its licence is in the vendor folder.
   - Nodes already in your scripts keep working as they were.
   - Always wipe a match against the plate.
+
+
+CHANGES
+
+  v4.1  Analyse allows for squeezed anamorphic plates.
+        Fixes a wrong WEAK result when the frames it reads are the same.
+        Nodes already in your scripts keep their old button. Add a new one
+        if you use "from pixel aspect".

@@ -21,7 +21,7 @@ import tempfile
 
 import nuke
 
-VERSION = "4.0"
+VERSION = "4.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 

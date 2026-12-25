@@ -55,7 +55,7 @@ Group {
  addUserKnob {7 rotation l "angle" t "Turns left/right to any diagonal. Does nothing while \"lens > left/right\" and \"squash to angle\" are both 0." R -180 180}
  rotation 0
  addUserKnob {4 view l view M {result "fringe only" "falloff map"}}
- addUserKnob {26 version l "" +STARTLINE T "CBB LensChroma v4.0"}
+ addUserKnob {26 version l "" +STARTLINE T "CBB LensChroma v4.1"}
  addUserKnob {20 fine_tab l "Fine tune"}
  addUserKnob {26 fine_note l "" +STARTLINE T "Safe to ignore. The defaults suit most shots."}
  addUserKnob {22 fine_reset l "Reset this tab" t "Put everything on this tab back to default. If you analysed a plate, press Back to solved afterwards." T "n = nuke.thisNode()\nfor k, v in \{'tail': 0.4, 'reach_a': 1, 'reach_b': 1, 'clean_centre': 0, 'centre_x': 0, 'centre_y': 0, 'axis_bias': 0, 'squeeze': 1, 'glass': 0, 'correction': 0, 'lens_detail': 1, 'samples': 33, 'mix': 1\}.items():\n    n\[k\].setValue(v)" +STARTLINE}
@@ -80,7 +80,7 @@ Group {
  axis_bias 0
  addUserKnob {7 squeeze l "anamorphic squeeze" t "Set to 2 on a squeezed 2x plate, so the pattern is round on the real lens." R 0.5 2}
  squeeze 1
- addUserKnob {22 squeeze_from_input l "from pixel aspect" T "n = nuke.thisNode()\nn\['squeeze'\].setValue(n.pixelAspect())" -STARTLINE}
+ addUserKnob {22 squeeze_from_input l "from pixel aspect" T "import LensChroma\nLensChroma.squeeze_from_input(nuke.thisNode())" -STARTLINE}
  addUserKnob {26 h_glass l "Simulated glass"}
  addUserKnob {7 glass l "use glass" t "Fades from your colours to a simulated real spectrum. At 1, the colours, strength, softness and tip fade do nothing." R 0 1}
  glass 0
@@ -293,7 +293,7 @@ Group {
  addUserKnob {7 rotation l "angle" t "Turns left/right to any diagonal. Does nothing while \"lens > left/right\" and \"squash to angle\" are both 0." R -180 180}
  rotation 0
  addUserKnob {4 view l view M {result "fringe only" "falloff map"}}
- addUserKnob {26 version l "" +STARTLINE T "CBB LensChroma v4.0"}
+ addUserKnob {26 version l "" +STARTLINE T "CBB LensChroma v4.1"}
  addUserKnob {20 fine_tab l "Fine tune"}
  addUserKnob {26 fine_note l "" +STARTLINE T "Safe to ignore. The defaults suit most shots."}
  addUserKnob {22 fine_reset l "Reset this tab" t "Put everything on this tab back to default. If you analysed a plate, press Back to solved afterwards." T "n = nuke.thisNode()\nfor k, v in \{'tail': 0.4, 'reach_a': 1, 'reach_b': 1, 'clean_centre': 0, 'centre_x': 0, 'centre_y': 0, 'axis_bias': 0, 'squeeze': 1, 'glass': 0, 'correction': 0, 'lens_detail': 1, 'samples': 33, 'mix': 1\}.items():\n    n\[k\].setValue(v)" +STARTLINE}
@@ -318,7 +318,7 @@ Group {
  axis_bias 0
  addUserKnob {7 squeeze l "anamorphic squeeze" t "Set to 2 on a squeezed 2x plate, so the pattern is round on the real lens." R 0.5 2}
  squeeze 1
- addUserKnob {22 squeeze_from_input l "from pixel aspect" T "n = nuke.thisNode()\nn\['squeeze'\].setValue(n.pixelAspect())" -STARTLINE}
+ addUserKnob {22 squeeze_from_input l "from pixel aspect" T "import LensChroma\nLensChroma.squeeze_from_input(nuke.thisNode())" -STARTLINE}
  addUserKnob {26 h_glass l "Simulated glass"}
  addUserKnob {7 glass l "use glass" t "Fades from your colours to a simulated real spectrum. At 1, the colours, strength, softness and tip fade do nothing." R 0 1}
  glass 0
