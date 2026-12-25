@@ -13,6 +13,7 @@ A normal Merge would use one alpha for all three and dirty every fringe.
 Connect the untouched plate to the "plate" input and press Analyse to match its lens.
 That input is only read for analysis; it never reaches the output.
 """
+import math
 import os
 import shutil
 import sys
@@ -105,7 +106,7 @@ def _spread(first, last, count):
 def _apply(g, solver, data):
     nums = [float(x) for x in data.split()]
     softness = tuple(g[n].value() for n in ("density", "core", "tail"))
-    for name, value in solver.knobs(nums[1:9], nums[0], softness).items():
+    for name, value in solver.knobs(nums[1:9], nums[0], softness, nums[9] if len(nums) > 9 else 1.).items():
         k = g[name]
         if k.isAnimated():
             k.clearAnimated()
@@ -120,6 +121,31 @@ def _current(g):
                  "matching.\n\nAdd a fresh one from the CBB menu and analyse with that. "
                  "This one will keep rendering exactly as it does now.")
     return False
+
+
+def _squeeze(plate):
+    """(pixel aspect to allow for, where it came from). A Read can pass a squeezed plate on as
+    square pixels even when its format says 2, so fall back on the project settings."""
+    aspect = plate.pixelAspect()
+    if abs(aspect - 1) > .01:
+        return aspect, "the plate"
+    project = nuke.root().format()
+    aspect = project.pixelAspect()
+    if abs(aspect - 1) > .01:
+        # a plate that is already wider by that much has been desqueezed
+        wider = math.log(plate.width() * project.height() / float(plate.height() * project.width()))
+        if abs(wider) <= abs(wider - math.log(aspect)):
+            return aspect, "the project settings"
+    return 1.0, ""
+
+
+def squeeze_from_input(g):
+    """Button: set the squeeze from the plate, or the element if there is no plate."""
+    source = g.input(1) or g.input(0)
+    if source is None:
+        nuke.message("Connect the plate or an element first.")
+        return
+    g["squeeze"].setValue(_squeeze(source)[0])
 
 
 def _too_big(plate):
@@ -172,7 +198,8 @@ def analyse(g):
                 raise RuntimeError("Nuke rendered the plate at %d x %d instead of %d x %d. This "
                                    "licence probably limits the render size." % (image.shape[1::-1] + want))
             return image
-        r = solver.solve((read(p) for p in paths), progress)
+        squeeze, origin = _squeeze(plate)
+        r = solver.solve((read(p) for p in paths), progress, squeeze)
     except KeyboardInterrupt:
         return
     except Exception as error:
@@ -186,6 +213,8 @@ def analyse(g):
     info = ("%s\nred %+.2f px, blue %+.2f px vs green at the corner (+/- %.2f)\n"
             "edges in %d%% of frame, %d frame(s)" % (
                 verdict, r["red"], r["blue"], r["error"], round(100 * r["coverage"]), r["frames"]))
+    if squeeze != 1:
+        info += "\nallowing for a %gx squeeze, from %s" % (squeeze, origin)
     # shifts are in pixels of the element's format, which can differ from the plate's
     scale, (w, h) = 1.0, r["size"]
     source = g.input(0)
@@ -199,7 +228,7 @@ def analyse(g):
     if verdict.startswith("No measurable"):
         g["solve_info"].setValue(info + "\nknobs left alone")
         return
-    data = " ".join("%.6f" % x for x in [scale] + list(r["v"]))
+    data = " ".join("%.6f" % x for x in [scale] + list(r["v"]) + ([squeeze] if squeeze != 1 else []))
     g["solve_data"].setValue(data)
     g["solve_info"].setValue(info)
     _apply(g, solver, data)

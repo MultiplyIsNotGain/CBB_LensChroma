@@ -103,13 +103,14 @@ def _sample(im, x, y, cubic=True):
     return out
 
 
-def outward(x, y, w, h, centre):
-    """Unit vector away from the lens centre, and radius (frame corner = 1). y runs down."""
+def outward(x, y, w, h, centre, squeeze=1.):
+    """Step away from the lens centre, and radius (frame corner = 1). y runs down.
+    On a squeezed plate the field is round once x is stretched by squeeze, as in the node."""
     dx = x + .5 - w / 2. * (1 + centre[0])
     dy = y + .5 - h / 2. * (1 + centre[1])
-    dist = np.maximum(np.hypot(dx, dy), 1e-3)
+    dist = np.maximum(np.hypot(dx * squeeze, dy), 1e-3)
     f = np.float32
-    return (dx / dist).astype(f), (dy / dist).astype(f), (dist / (np.hypot(w, h) / 2)).astype(f)
+    return (dx / dist).astype(f), (dy / dist).astype(f), (dist / (np.hypot(w * squeeze, h) / 2)).astype(f)
 
 
 def curve(c, r):
@@ -122,7 +123,8 @@ def curve(c, r):
 class Frame(object):
     """One plate frame, reduced to small patches around its best edges."""
 
-    def __init__(self, img):
+    def __init__(self, img, squeeze=1.):
+        self.squeeze = squeeze
         img = np.nan_to_num(np.asarray(img, np.float32), nan=0., posinf=0., neginf=0.)
         self.h, self.w = h, w = img.shape[:2]
         self.ch = [_blur(np.ascontiguousarray(img[..., c]), PRE) for c in range(3)]
@@ -166,7 +168,7 @@ class Frame(object):
 
     def evidence(self, v):
         """Per patch: gradient tensor and shift still left after undoing the estimate."""
-        ux, uy, rad = outward(self.x, self.y, self.w, self.h, v[6:8])
+        ux, uy, rad = outward(self.x, self.y, self.w, self.h, v[6:8], self.squeeze)
         g, gv = self.g
         core = (slice(None), slice(MARGIN, -MARGIN), slice(MARGIN, -MARGIN))
         out = []
@@ -189,7 +191,7 @@ class Frame(object):
 
 
 # ---------------------------------------------------------------- fitting
-def _fit(ev, cx, cy, w, h, applied, v0):
+def _fit(ev, cx, cy, w, h, applied, v0, squeeze=1.):
     """One lens through every patch: robust Gauss-Newton on whitened residuals.
     v = red c1 c3 c5, blue c1 c3 c5, centre x y. Red and blue each get their own curve."""
     xx, xy, yy, bx, by = ev.transpose(1, 0, 2)
@@ -203,7 +205,7 @@ def _fit(ev, cx, cy, w, h, applied, v0):
     lo, hi = np.r_[[-90.] * 6, -.6, -.6], np.r_[[90.] * 6, .6, .6]
 
     def resid(v):
-        ux, uy, rad = outward(cx, cy, w, h, v[6:8])
+        ux, uy, rad = outward(cx, cy, w, h, v[6:8], squeeze)
         out = []
         for i in (0, 1):
             s = curve(v[3 * i:3 * i + 3], rad)
@@ -239,10 +241,10 @@ def _fit(ev, cx, cy, w, h, applied, v0):
     return v, use.any(0)
 
 
-def _leftover(ev, cx, cy, w, h, v):
+def _leftover(ev, cx, cy, w, h, v, squeeze=1.):
     """Undo the answer and look again: worst shift still there, as (px, share of the original).
     Checked separately in rings and quadrants, so one bad corner cannot hide in an average."""
-    ux, uy, rad = outward(cx, cy, w, h, v[6:8])
+    ux, uy, rad = outward(cx, cy, w, h, v[6:8], squeeze)
     quad = (ux > 0) * 2 + (uy > 0)
     worst = (0., 0.)
     for i in (0, 1):
@@ -262,13 +264,14 @@ def _leftover(ev, cx, cy, w, h, v):
     return worst
 
 
-def solve(images, progress=None):
-    """images: iterable of HxWx3 scene-linear arrays, same size and same lens."""
+def solve(images, progress=None, squeeze=1.):
+    """images: iterable of HxWx3 scene-linear arrays, same size and same lens.
+    squeeze: the plate's pixel aspect, 2 for a squeezed 2x anamorphic."""
     tell = progress or (lambda f, m: None)
     frames = []
     for i, im in enumerate(images):
         tell(5, "Finding edges, frame %d" % (i + 1))
-        frames.append(Frame(im))
+        frames.append(Frame(im, squeeze))
     w, h = frames[0].w, frames[0].h
     if any((f.w, f.h) != (w, h) for f in frames):
         raise ValueError("frames are not all the same size")
@@ -285,22 +288,22 @@ def solve(images, progress=None):
         cx, cy = [np.concatenate([getattr(f, n) for f in some]) for n in ("cx", "cy")]
         if it == rounds:
             break
-        ux, uy, rad = outward(cx, cy, w, h, v[6:8])
+        ux, uy, rad = outward(cx, cy, w, h, v[6:8], squeeze)
         applied = [(curve(v[3 * i:3 * i + 3], rad) * ux, curve(v[3 * i:3 * i + 3], rad) * uy)
                    for i in (0, 1)]
-        v, used = _fit(ev, cx, cy, w, h, applied, v)
+        v, used = _fit(ev, cx, cy, w, h, applied, v, squeeze)
     # repeat the last fit on four separate quarters of the evidence
-    ux, uy, rad = outward(cx, cy, w, h, v[6:8])
+    ux, uy, rad = outward(cx, cy, w, h, v[6:8], squeeze)
     applied = [(curve(v[3 * i:3 * i + 3], rad) * ux, curve(v[3 * i:3 * i + 3], rad) * uy) for i in (0, 1)]
     pick = np.random.RandomState(1).permutation(len(cx)) % 4
     at = np.array([.4, .6, .8])
     parts = []
     for q in range(4):
         m = pick == q
-        p = _fit(ev[..., m], cx[m], cy[m], w, h, [(a[m], b[m]) for a, b in applied], v)[0]
+        p = _fit(ev[..., m], cx[m], cy[m], w, h, [(a[m], b[m]) for a, b in applied], v, squeeze)[0]
         parts.append(np.r_[curve(p[:3], at), curve(p[3:6], at)])
     cells = np.concatenate([f.cell for f in frames])
-    left = _leftover(ev, cx, cy, w, h, v)
+    left = _leftover(ev, cx, cy, w, h, v, squeeze)
     tell(100, "Done")
     return dict(v=v, red=float(curve(v[:3], 1.)), blue=float(curve(v[3:6], 1.)),
                 size=(w, h), frames=len(frames),
@@ -380,7 +383,7 @@ def _blur1(a, sigma):
     return np.convolve(np.pad(a, n, "edge"), k / k.sum(), "valid")
 
 
-def knobs(v, scale=1., softness=DEFAULT):
+def knobs(v, scale=1., softness=DEFAULT, squeeze=1.):
     """LensChroma knob values for a solved lens.
 
     The two colours, width and falloff are the closest simple fringe. What a simple fringe
@@ -424,7 +427,7 @@ def knobs(v, scale=1., softness=DEFAULT):
                             np.r_[((D - look(width)) * np.sqrt(r)).T, np.zeros((3, 2))], rcond=None)[0].T
     out = dict(amount=float(width), color_a=[float(z) for z in a], color_b=[float(z) for z in b],
                falloff=float(f), centre_x=float(v[6]), centre_y=float(-v[7]), directional=0., rotation=0.,
-               reach_a=1., reach_b=1., glass=0., axis_bias=0., clean_centre=0., squeeze=1.,
+               reach_a=1., reach_b=1., glass=0., axis_bias=0., clean_centre=0., squeeze=float(squeeze),
                lens_detail=1., detail_width=float(width))
     for n, row in zip("rb", extra):
         for m, z in zip((1, 3, 5), row):

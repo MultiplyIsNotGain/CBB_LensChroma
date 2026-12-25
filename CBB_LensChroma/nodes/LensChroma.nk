@@ -62,9 +62,9 @@ Group {
  centre_y 0
  addUserKnob {7 axis_bias l "squash to angle" t "Keeps the real-lens pattern but flattens it onto the angle." R 0 1}
  axis_bias 0
- addUserKnob {7 squeeze l "anamorphic squeeze" t "Set to 2 on a squeezed 2x plate, so the pattern is round on the real lens." R 0.5 2}
+ addUserKnob {7 squeeze l "anamorphic squeeze" t "Set to 2 on a squeezed 2x plate, so the pattern is round on the real lens. Analyse sets this from the pixel aspect of the plate, or of the project settings." R 0.5 2}
  squeeze 1
- addUserKnob {22 squeeze_from_input l "from pixel aspect" T "n = nuke.thisNode()\nn\['squeeze'\].setValue(n.pixelAspect())" -STARTLINE}
+ addUserKnob {22 squeeze_from_input l "from pixel aspect" T "import LensChroma\nLensChroma.squeeze_from_input(nuke.thisNode())" -STARTLINE}
  addUserKnob {26 h_glass l "Simulated glass"}
  addUserKnob {7 glass l "use glass" t "Fades from your colours to a simulated real spectrum. At 1, the colours, strength, softness and tip fade do nothing." R 0 1}
  glass 0
